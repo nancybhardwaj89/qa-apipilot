@@ -1,0 +1,19 @@
+# SITE_ADDRESS is your domain (HTTPS is automatic) or :80 for a first test with the IP address
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# Password for the whole app (the app itself has no login)
+	basic_auth {
+		{$APP_USER} {$APP_PASSWORD_HASH}
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+requests
+python-dotenv
+pyyaml
+pydantic>=2.7
+langgraph
+langgraph-checkpoint-sqlite
+langchain
+langchain-core
+langchain-groq
+langsmith

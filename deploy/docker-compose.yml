@@ -1,0 +1,22 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data          # database, rules, backups survive restarts and updates
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    env_file: caddy.env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data          # HTTPS certificates
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

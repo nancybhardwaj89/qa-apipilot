@@ -1,0 +1,31 @@
+# Secrets
+.env
+
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# LangGraph checkpoint database
+apipilot.db
+apipilot.db-*
+
+# Collection backups (may contain real data)
+backups/
+
+# Newman reports
+reports/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+caddy.env
+data/
+node_modules/
+frontend/node_modules/
+frontend/dist/

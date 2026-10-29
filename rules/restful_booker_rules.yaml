@@ -1,0 +1,40 @@
+collection: RestFul APIs
+api: Restful-Booker
+global:
+  max_response_time_ms: 2000
+  content_type: application/json
+
+requests:
+  Auth:
+    jira_story: RB-1
+    expect_status: 200
+    response_fields: {token: string}
+    rules:
+      - Valid credentials return a non-empty token
+      - 'Invalid credentials return 200 with {"reason": "Bad credentials"}'   # documented quirk
+
+  Get Booking IDs:
+    jira_story: RB-2
+    expect_status: 200
+    response_type: array
+    rules:
+      - Each item has a numeric bookingid
+      - List is not empty (API seeds 10 records)
+
+  Create Booking:
+    jira_story: RB-3
+    expect_status: 200          # documented; 201 would be more RESTful
+    response_fields: {bookingid: number, booking: object}
+    rules:
+      - Response booking matches request body (firstname, lastname, totalprice, depositpaid, dates)
+      - totalprice is a positive number
+      - checkout date is after checkin date
+
+  Update Booking:
+    jira_story: RB-4
+    expect_status: 200
+    auth_required: true
+    rules:
+      - Response reflects all updated fields
+      - Without auth returns 403
+      - Non-existent id returns 405     # known defect: should be 404
