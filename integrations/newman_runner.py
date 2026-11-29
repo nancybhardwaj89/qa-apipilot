@@ -57,6 +57,18 @@ def _excerpt(response):
     return text[:EXCERPT_CHARS]
 
 
+def _request_body(req):
+    """The raw request body, with passwords/tokens masked, so triage can compare request vs response."""
+    raw = ((req or {}).get("body") or {}).get("raw") or ""
+    if not raw:
+        return ""
+    try:
+        raw = json.dumps(_redact(json.loads(raw)), indent=2)
+    except (ValueError, TypeError):
+        pass
+    return raw[:EXCERPT_CHARS]
+
+
 def parse_report(report):
     run = report.get("run", {})
     executions = []
@@ -80,6 +92,7 @@ def parse_report(report):
             "assertions": assertions,
             "request_error": request_error,
             "response_excerpt": _excerpt(resp) if failed else None,
+            "request_body": _request_body(req) if failed else None,
         })
     stats, timings = run.get("stats", {}), run.get("timings", {})
     return {

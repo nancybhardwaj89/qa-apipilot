@@ -47,6 +47,10 @@ Classify the failure as exactly one of:
 - test_data: caused by missing or stale data (deleted or reset records, wrong ids), not by the API logic.
 - inconclusive: not enough evidence to decide.
 
+Reading the error: Postman uses Chai, whose messages read "expected <ACTUAL> to equal <EXPECTED>".
+So "expected 'red' to equal 'blue'" means the API returned 'red' and the test expected 'blue'.
+Check which value the request sent before deciding who is wrong.
+
 RULES FOR THIS REQUEST (source of truth):
 {rules}
 
@@ -59,6 +63,8 @@ Status: {status}
 Response time: {rt} ms
 Failed assertion: {assertion}
 Error: {error}
+Request body sent (truncated, secrets masked):
+{req_body}
 Response body (truncated, secrets masked):
 {body}
 
@@ -109,6 +115,7 @@ def triage_node(state):
                         global_rules=yaml.dump(rules.get("global") or {}) or "(none)",
                         method=ex.get("method"), url=ex.get("url"), status=ex.get("status_code"),
                         rt=ex.get("response_time"), assertion=a["name"], error=a.get("error"),
+                        req_body=(ex.get("request_body") or "(none)")[:1500],
                         body=(ex.get("response_excerpt") or "")[:1500],
                     )).model_dump()
                 except Exception as e:
@@ -122,6 +129,7 @@ def triage_node(state):
                 "status_code": ex.get("status_code"), "response_time": ex.get("response_time"),
                 "assertion": a["name"], "error": a.get("error"),
                 "response_excerpt": ex.get("response_excerpt"),
+                "request_body": ex.get("request_body"),
                 "story": rr.get("jira_story"),
                 "fingerprint": fp,
                 "existing_bug": jc.find_open_bug(f"qap-{fp}"),
@@ -149,6 +157,7 @@ def _evidence(state, it):
         jc.bullets([f'Error: {it.get("error") or "-"}',
                  f'Status: {it.get("status_code") or "no response"}',
                  f'Response time: {it.get("response_time") if it.get("response_time") is not None else "-"} ms']),
+        *([jc.heading("Request body (secrets masked)"), jc.code(it["request_body"])] if it.get("request_body") else []),
         jc.heading("Response body (truncated, secrets masked)"),
         jc.code(it.get("response_excerpt") or "(not captured)"),
     ]
@@ -162,7 +171,8 @@ def jira_node(state):
             continue
         d = (state.get("decisions") or {}).get(str(it["index"])) or {}
         action = d.get("action")
-        base = {"index": it["index"], "request_name": it["request_name"], "assertion": it["assertion"]}
+        base = {"index": it["index"], "request_name": it["request_name"], "assertion": it["assertion"],
+                "ai_label": it["label"], "ai_confidence": it["confidence"]}   # kept for evals
 
         if action == "bug":
             label = f"qap-{it['fingerprint']}"
